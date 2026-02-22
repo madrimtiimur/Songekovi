@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ekovi Music - Unlimited & Download</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #000000;
+            --bg-panel: #121212;
+            --bg-hover: #282828;
+            --text-main: #ffffff;
+            --text-sub: #a7a7a7;
+            --ekovi-accent: #00e5ff;
+            --ekovi-glow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--bg-base); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+        
+        /* Sidebar */
+        .sidebar { width: 250px; background-color: var(--bg-base); padding: 20px; display: flex; flex-direction: column; gap: 20px; border-right: 1px solid #222; }
+        .logo { font-size: 28px; font-weight: bold; color: var(--ekovi-accent); text-transform: uppercase; letter-spacing: 2px; text-shadow: var(--ekovi-glow); }
+        .nav-links { display: flex; flex-direction: column; gap: 15px; }
+        .nav-links a { color: var(--text-sub); text-decoration: none; font-size: 16px; display: flex; align-items: center; gap: 15px; transition: 0.3s; }
+        .nav-links a:hover { color: var(--text-main); }
+        
+        /* Main Content */
+        .main-content { flex: 1; background: linear-gradient(to bottom, #1a2a3a, var(--bg-panel)); padding: 20px; overflow-y: auto; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .search-container { position: relative; width: 60%; }
+        .search-container input { width: 100%; padding: 12px 20px 12px 40px; border-radius: 25px; border: none; background-color: #242424; color: white; outline: none; transition: 0.3s; }
+        .search-container input:focus { border: 1px solid var(--ekovi-accent); box-shadow: var(--ekovi-glow); }
+        .search-container i { position: absolute; left: 15px; top: 14px; color: var(--text-sub); }
+        
+        /* Tracklist */
+        .track-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 100px; }
+        .track-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 15px; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+        .track-item:hover { background-color: var(--bg-hover); }
+        .track-info { display: flex; align-items: center; gap: 15px; flex: 1; }
+        .track-img { width: 50px; height: 50px; border-radius: 5px; object-fit: cover; }
+        .track-details h4 { font-size: 16px; margin-bottom: 5px; }
+        .track-details p { font-size: 13px; color: var(--text-sub); }
+        .btn-download { background: transparent; color: var(--ekovi-accent); border: 1px solid var(--ekovi-accent); padding: 6px 15px; border-radius: 20px; cursor: pointer; transition: 0.3s; }
+        .btn-download:hover { background: var(--ekovi-accent); color: #000; box-shadow: var(--ekovi-glow); }
+        
+        /* Player Bottom */
+        .player { position: fixed; bottom: 0; left: 0; right: 0; background: #181818; border-top: 1px solid #282828; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .now-playing { display: flex; align-items: center; gap: 15px; width: 30%; }
+        .player-controls { display: flex; flex-direction: column; align-items: center; width: 40%; gap: 10px; }
+        .buttons { display: flex; gap: 20px; align-items: center; color: var(--text-sub); font-size: 18px; }
+        .buttons i:hover { color: var(--text-main); cursor: pointer; }
+        .play-btn { font-size: 32px; color: white; transition: 0.3s; }
+        .play-btn:hover { color: var(--ekovi-accent); transform: scale(1.1); }
+        .progress-bar { width: 100%; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-sub); }
+        .progress { width: 100%; height: 5px; background: #4d4d4d; border-radius: 5px; cursor: pointer; }
+        .progress-filled { width: 0%; height: 100%; background: var(--ekovi-accent); border-radius: 5px; box-shadow: var(--ekovi-glow); }
+        .volume-controls { width: 30%; display: flex; justify-content: flex-end; align-items: center; gap: 10px; color: var(--text-sub); cursor: pointer; }
+        .volume-slider { width: 100px; height: 5px; background: #4d4d4d; border-radius: 5px; }
+        .volume-filled { width: 100%; height: 100%; background: white; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">EKOVI</div>
+        <div class="nav-links">
+            <a href="#"><i class="fas fa-home"></i> Beranda</a>
+            <a href="#"><i class="fas fa-search"></i> Cari</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="topbar">
+            <div class="search-container">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Ketik judul lagu lalu tekan Enter...">
+            </div>
+        </div>
+        <h2 style="margin-bottom: 20px;">Hasil Pencarian</h2>
+        <div class="track-list" id="trackResults">
+            <p style="color: var(--text-sub);">Silakan cari lagu di kolom atas...</p>
+        </div>
+    </div>
+
+    <div class="player">
+        <div class="now-playing">
+            <img src="" id="currentCover" class="track-img" style="display: none;">
+            <div class="track-details">
+                <h4 id="currentTitle">Belum ada lagu</h4>
+                <p id="currentArtist">-</p>
+            </div>
+        </div>
+        <div class="player-controls">
+            <div class="buttons">
+                <i class="fas fa-step-backward" id="prevBtn"></i>
+                <i class="fas fa-play-circle play-btn" id="playPauseBtn"></i>
+                <i class="fas fa-step-forward" id="nextBtn"></i>
+            </div>
+            <div class="progress-bar">
+                <div class="progress"><div class="progress-filled"></div></div>
+            </div>
+        </div>
+        <div class="volume-controls">
+            <i class="fas fa-volume-up" id="volIcon"></i>
+            <div class="volume-slider"><div class="volume-filled"></div></div>
+        </div>
+    </div>
+
+    <script>
+    const BACKEND_URL = 'http://localhost:3000';
+    let currentAudio = new Audio();
+    let isPlaying = false;
+    let currentSearchResults = [];
+    let currentQueueIndex = -1;
+
+    const searchInput = document.getElementById('searchInput');
+    const trackResults = document.getElementById('trackResults');
+    const playBtn = document.getElementById('playPauseBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const progressFilled = document.querySelector('.progress-filled');
+
+    // 1. FITUR PENCARIAN
+    searchInput.addEventListener('keypress', async function (e) {
+        if (e.key === 'Enter') {
+            const query = searchInput.value;
+            if (!query) return;
+
+            trackResults.innerHTML = '<p style="color: var(--text-sub);">Mencari di seluruh dunia...</p>';
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/search?q=${encodeURIComponent(query)}`);
+                const videos = await response.json();
+                currentSearchResults = videos;
+                trackResults.innerHTML = '';
+
+                videos.forEach((video, index) => {
+                    const trackItem = document.createElement('div');
+                    trackItem.className = 'track-item';
+                    
+                    // PERHATIKAN: Kita menggunakan video.videoId sekarang!
+                    trackItem.innerHTML = `
+                        <div class="track-info" onclick="playSong(${index})">
+                            <img src="${video.thumbnail}" class="track-img">
+                            <div class="track-details">
+                                <h4>${video.title}</h4>
+                                <p>${video.author.name}</p>
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button class="btn-download" onclick="downloadSong('${video.videoId}', '${video.title.replace(/'/g, "\\'")}')">
+                                <i class="fas fa-download"></i> Unduh
+                            </button>
+                        </div>
+                    `;
+                    trackResults.appendChild(trackItem);
+                });
+            } catch (error) {
+                trackResults.innerHTML = '<p style="color: red;">Gagal terhubung ke Server Ekovi!</p>';
+            }
+        }
+    });
+
+    // 2. FITUR MEMUTAR LAGU (Versi ID)
+    function playSong(index) {
+        currentQueueIndex = index;
+        const video = currentSearchResults[index];
+
+        document.getElementById('currentTitle').textContent = video.title;
+        document.getElementById('currentArtist').textContent = video.author.name;
+        document.getElementById('currentCover').src = video.thumbnail;
+        document.getElementById('currentCover').style.display = 'block';
+        
+        currentAudio.pause();
+        // Mengirimkan videoId ke backend
+        currentAudio.src = `${BACKEND_URL}/api/stream?id=${video.videoId}`;
+        currentAudio.play();
+        
+        isPlaying = true;
+        updatePlayButton();
+    }
+
+    // 3. FITUR KONTROL
+    playBtn.addEventListener('click', () => {
+        if (currentQueueIndex === -1) return;
+        if (currentAudio.paused) { currentAudio.play(); isPlaying = true; } 
+        else { currentAudio.pause(); isPlaying = false; }
+        updatePlayButton();
+    });
+
+    nextBtn.addEventListener('click', () => {
+        if (currentSearchResults.length === 0) return;
+        currentQueueIndex++;
+        if (currentQueueIndex >= currentSearchResults.length) currentQueueIndex = 0;
+        playSong(currentQueueIndex);
+    });
+
+    prevBtn.addEventListener('click', () => {
+        if (currentSearchResults.length === 0) return;
+        currentQueueIndex--;
+        if (currentQueueIndex < 0) currentQueueIndex = currentSearchResults.length - 1;
+        playSong(currentQueueIndex);
+    });
+
+    currentAudio.addEventListener('ended', () => nextBtn.click());
+
+    function updatePlayButton() {
+        playBtn.className = isPlaying ? 'fas fa-pause-circle play-btn' : 'fas fa-play-circle play-btn';
+    }
+
+    // 4. FITUR DOWNLOAD (Versi ID)
+    window.downloadSong = function(videoId, title) {
+        alert(`Menyiapkan file unduhan: ${title}`);
+        window.location.href = `${BACKEND_URL}/api/download?id=${videoId}&title=${encodeURIComponent(title)}`;
+    };
+
+    // 5. PROGRESS & VOLUME
+    currentAudio.addEventListener('timeupdate', () => {
+        if (currentAudio.duration) {
+            progressFilled.style.width = `${(currentAudio.currentTime / currentAudio.duration) * 100}%`;
+        }
+    });
+
+    const volSlider = document.querySelector('.volume-slider');
+    const volFilled = document.querySelector('.volume-filled');
+    volSlider.addEventListener('click', (e) => {
+        const newVol = e.offsetX / volSlider.offsetWidth;
+        currentAudio.volume = newVol;
+        volFilled.style.width = `${newVol * 100}%`;
+    });
+</script>
+</body>
+</html>
